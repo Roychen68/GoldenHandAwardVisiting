@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>歐洲海外參訪成果發表</title>
+    <link rel="stylesheet" href="styles.css?v=20260630-fix2">
+  </head>
+  <body>
+    <div id="app" v-cloak :style="mapStyle">
+      <div class="flight-map" aria-hidden="true">
+        <div class="map-camera">
+          <svg class="europe-map" viewBox="0 0 1400 900">
+            <defs>
+              <radialGradient id="cityGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="1"></stop>
+                <stop offset="48%" stop-color="#f4b860" stop-opacity="0.9"></stop>
+                <stop offset="100%" stop-color="#f4b860" stop-opacity="0"></stop>
+              </radialGradient>
+            </defs>
+            <path class="continent" d="M172 198 276 146l126 22 92-66 143 45 119-34 120 74 114-18 92 86 120 19 61 108-44 110 43 97-75 119-159-12-102 86-128-54-132 42-130-82-138 52-102-83-111 10-86-88 46-125-67-87 68-93Z"></path>
+            <path class="alps" d="M414 455 496 395l96 55 86-62 110 86 73-39 93 75-67 68-112-35-91 54-104-42-82 42Z"></path>
+            <path class="coast" d="M784 535c61 29 91 73 87 132-4 57 44 92 106 104 71 14 96 55 67 98"></path>
+            <path class="flight-path" d="M454 355 C520 420 545 465 560 500 S590 530 610 520 690 600 735 615 765 635 780 640 815 610 830 600 850 650 850 690 890 735 920 745 950 725 950 720 960 600 875 441"></path>
+            <path class="flight-progress" d="M454 355 C520 420 545 465 560 500 S590 530 610 520 690 600 735 615 765 635 780 640 815 610 830 600 850 650 850 690 890 735 920 745 950 725 950 720 960 600 875 441"></path>
+            <g
+              v-for="stop in routeStops"
+              :key="stop.id"
+              class="destination"
+              :class="{ active: activeId === stop.id }"
+              :data-map-pin="stop.id"
+              :transform="`translate(${stop.x} ${stop.y})`"
+            >
+              <circle class="halo" r="44"></circle>
+              <circle class="dot" r="13"></circle>
+              <text x="24" y="-18">{{ stop.label }}</text>
+              <text x="24" y="6">{{ stop.country }}</text>
+            </g>
+            <g class="plane" transform="translate(454 355)">
+              <path d="M24 0-12-10-6 0-12 10Z"></path>
+            </g>
+          </svg>
+        </div>
+        <div class="map-readout">
+          <span>目前位置</span>
+          <strong>{{ currentPlace }}</strong>
+        </div>
+      </div>
+
+      <header class="site-header">
+        <a class="brand" href="#top" aria-label="回到開頭">
+          <span class="brand-mark">歐</span>
+          <span>海外參訪成果</span>
+        </a>
+        <nav class="top-nav" aria-label="參訪景點路線">
+          <a
+            v-for="chapter in chapters"
+            :key="chapter.id"
+            :href="`#${chapter.id}`"
+            :class="{ active: activeId === chapter.id }"
+          >
+            {{ chapter.navLabel }}
+          </a>
+        </nav>
+      </header>
+
+      <main id="top">
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow">2026.04.27 - 2026.05.08</p>
+            <h1 id="page-title">歐洲海外參訪成果發表</h1>
+            <p>
+              從德國入境，經過瑞士、法國邊境、義大利，最後抵達奧地利。
+              這次發表會依照實際景點推進：ICIF、ISISS、AUF、羅馬與梵蒂岡都會成為獨立段落。
+            </p>
+            <div class="hero-actions">
+              <a class="primary-action" href="#story">開始發表</a>
+              <a class="secondary-action" href="https://drive.google.com/drive/folders/1DY9_DP1zpp9ZfDd8n7Sr583uRtwIfW3U" target="_blank" rel="noreferrer">開啟照片資料夾</a>
+            </div>
+          </div>
+          <div class="hero-media">
+            <img :src="heroPhoto" alt="歐洲海外參訪照片" @error="handleImageError">
+          </div>
+        </section>
+
+        <section class="summary-band" aria-label="行程摘要">
+          <div>
+            <strong>4</strong>
+            <span>參訪國家</span>
+          </div>
+          <div>
+            <strong>12</strong>
+            <span>海外天數</span>
+          </div>
+          <div>
+            <strong>{{ chapters.length }}</strong>
+            <span>行程章節</span>
+          </div>
+          <div>
+            <strong>1</strong>
+            <span>共享相簿</span>
+          </div>
+        </section>
+
+        <section id="story" class="section-intro">
+          <p class="eyebrow">發表動線</p>
+          <h2>跟著地圖一路前進</h2>
+          <p>
+            捲動頁面時，背景地圖會像航線影片一樣移動到當前目的地；右下角會顯示目前景點，照片也依照 Drive 裡的日期資料夾分配。
+          </p>
+        </section>
+
+        <div id="chapters" class="chapters" aria-live="polite">
+          <section
+            v-for="chapter in chapters"
+            :key="chapter.id"
+            class="chapter"
+            :id="chapter.id"
+            :data-country="chapter.id"
+          >
+            <div class="chapter-copy">
+              <div class="chapter-meta">
+                <span class="pill">{{ chapter.country }}</span>
+                <span class="pill">{{ chapter.dates }}</span>
+              </div>
+              <h3>{{ chapter.title }}</h3>
+              <p>{{ chapter.body }}</p>
+              <div class="focus-list">
+                <span v-for="item in chapter.focus" :key="item">{{ item }}</span>
+              </div>
+            </div>
+
+            <div class="chapter-slider">
+              <div class="slider-toolbar">
+                <span>{{ currentPhotoIndex(chapter.id) + 1 }} / {{ chapter.photos.length }} 張照片</span>
+                <div class="slider-actions">
+                  <button type="button" @click="prevPhoto(chapter.id)" aria-label="上一張照片">‹</button>
+                  <button type="button" @click="nextPhoto(chapter.id)" aria-label="下一張照片">›</button>
+                </div>
+              </div>
+              <figure class="photo-slide">
+                <img
+                  :src="photoUrl(currentPhotoId(chapter))"
+                  :alt="photoCaption(chapter, currentPhotoIndex(chapter.id))"
+                  loading="lazy"
+                  @error="handleImageError"
+                >
+                <figcaption>{{ photoCaption(chapter, currentPhotoIndex(chapter.id)) }}</figcaption>
+              </figure>
+              <div class="carousel-dots" :aria-label="`${chapter.title}照片選擇`">
+                <button
+                  v-for="(photoId, index) in chapter.photos"
+                  :key="photoId"
+                  type="button"
+                  :class="{ active: currentPhotoIndex(chapter.id) === index }"
+                  @click="setPhoto(chapter.id, index)"
+                  :aria-label="`切換到照片 ${index + 1}`"
+                ></button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <footer class="site-footer">
+        <p>照片來源：共享 Google Drive 相簿。若要改成本機照片，可放在 <code>assets/photos/</code>，再更新 <code>script.js</code> 的照片路徑。</p>
+      </footer>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <script>
+      window.Vue || document.write('<script src="vendor/vue.global.prod.js"><\/script>');
+    </script>
+    <script src="script.js?v=20260630-fix2"></script>
+  </body>
+</html>
